@@ -181,3 +181,17 @@ fn test_nonexistent_path_exits_2() {
     assert_eq!(out.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("no such path"));
 }
+
+#[test]
+fn test_progress_override() {
+    let out = run_cli(&["--progress", "-o", "json"]);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("Scanning ["), "stderr: {}", stderr);
+    assert!(stderr.contains("\x1b[2K"), "stderr: {}", stderr);
+
+    let quiet = run_cli(&["-q", "--progress"]);
+    assert!(
+        !String::from_utf8_lossy(&quiet.stderr).contains("Scanning ["),
+        "quiet mode must not draw progress"
+    );
+}

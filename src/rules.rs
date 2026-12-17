@@ -451,6 +451,119 @@ pub static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Med,
         )
         .pre(&["eyj"]),
+        // --- more cloud / SaaS tokens ------------------------------------- //
+        b(
+            "cloudflare-api-token",
+            "Cloudflare API token",
+            r#"(?i)\b(?:cloudflare|cf)_(?:api_?)?(?:token|key)\b["']?\s*[:=]\s*["']?(?P<s>[A-Za-z0-9_-]{40})["']?"#,
+            High,
+        )
+        .pre(&["cloudflare", "cf_api", "cf_token", "cf_key"]),
+        b(
+            "cloudflare-global-key",
+            "Cloudflare global API key",
+            r#"(?i)\b(?:x-auth-key|cloudflare(?:_global)?_?(?:api_?)?key|cf_global_key)\b["']?\s*[:=]\s*["']?(?P<s>[a-f0-9]{37})(?![a-f0-9])["']?"#,
+            High,
+        )
+        .pre(&["x-auth-key", "cloudflare", "cf_global"]),
+        b(
+            "digitalocean-token",
+            "DigitalOcean access token",
+            r"(?<![A-Za-z0-9_])(?P<s>do[por]_v1_[a-f0-9]{64})(?![A-Za-z0-9_])",
+            High,
+        )
+        .pre(&["dop_v1_", "doo_v1_", "dor_v1_"]),
+        b(
+            "twilio-api-key",
+            "Twilio API key",
+            r"(?i)\btwilio(?:\b|_)[^\n]{0,100}?(?P<s>SK[0-9a-f]{32})(?![0-9a-f])",
+            High,
+        )
+        .pre(&["twilio"]),
+        b(
+            "twilio-auth-token",
+            "Twilio auth token",
+            r#"(?i)\btwilio(?:\b|_)[^\n]{0,100}?(?:auth[_-]?token|token)\b["']?\s*[:=]\s*["']?(?P<s>[0-9a-f]{32})(?![0-9a-f])"#,
+            High,
+        )
+        .pre(&["twilio"]),
+        b(
+            "mailgun-key",
+            "Mailgun API key",
+            r"(?<![A-Za-z0-9_-])(?P<s>key-[A-Za-z0-9]{32})(?![A-Za-z0-9_-])",
+            High,
+        )
+        .pre(&["key-"])
+        .entropy(3.0),
+        b(
+            "heroku-api-key",
+            "Heroku API key",
+            r"(?i)\bheroku(?:\b|_)[^\n]{0,100}?(?P<s>[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![0-9a-f])",
+            High,
+        )
+        .pre(&["heroku"]),
+        b(
+            "hashicorp-vault-token",
+            "HashiCorp Vault token",
+            r"(?<![A-Za-z0-9_-])(?P<s>hv[sbr]\.[A-Za-z0-9_-]{24,})(?![A-Za-z0-9_-])",
+            High,
+        )
+        .pre(&["hvs.", "hvb.", "hvr."]),
+        b(
+            "vault-legacy-token",
+            "HashiCorp Vault legacy token",
+            r"(?i)\bvault(?:\b|_)[^\n]{0,80}?(?P<s>s\.[A-Za-z0-9]{24})(?![A-Za-z0-9])",
+            High,
+        )
+        .pre(&["vault"]),
+        b(
+            "pypi-token",
+            "PyPI API token",
+            r"(?<![A-Za-z0-9_-])(?P<s>pypi-[A-Za-z0-9_-]{50,}={0,2})(?![A-Za-z0-9_=-])",
+            High,
+        )
+        .pre(&["pypi-"]),
+        b(
+            "datadog-api-key",
+            "Datadog API key",
+            r#"(?i)\b(?:datadog|dd)_api_?key\b["']?\s*[:=]\s*["']?(?P<s>[a-f0-9]{32})["']?"#,
+            High,
+        )
+        .pre(&["datadog", "dd_api"]),
+        b(
+            "datadog-app-key",
+            "Datadog application key",
+            r#"(?i)\b(?:datadog|dd)_app_?key\b["']?\s*[:=]\s*["']?(?P<s>[a-f0-9]{40})["']?"#,
+            High,
+        )
+        .pre(&["datadog", "dd_app"]),
+        b(
+            "linear-api-key",
+            "Linear API key",
+            r"(?<![A-Za-z0-9_])(?P<s>lin_api_[A-Za-z0-9]{40})(?![A-Za-z0-9_])",
+            High,
+        )
+        .pre(&["lin_api_"]),
+        b(
+            "shopify-token",
+            "Shopify access token",
+            r"(?i)(?<![A-Za-z0-9_])(?P<s>shp(?:at|ca|pa|ss)_[a-f0-9]{32})(?![A-Za-z0-9_])",
+            High,
+        )
+        .pre(&["shpat_", "shpca_", "shppa_", "shpss_"]),
+        b(
+            "telegram-bot-token",
+            "Telegram bot token",
+            r"(?<![0-9A-Za-z_-])(?P<s>\d{8,10}:[A-Za-z0-9_-]{35})(?![A-Za-z0-9_-])",
+            High,
+        ),
+        b(
+            "kubeconfig-client-key-data",
+            "Kubernetes client key data",
+            r#"(?i)\bclient-key-data\b["']?\s*[:=]\s*["']?(?P<s>LS0t[A-Za-z0-9+/=]{40,})["']?"#,
+            High,
+        )
+        .pre(&["client-key-data"]),
         // --- URLs with embedded credentials ------------------------------- //
         b(
             "connection-string",

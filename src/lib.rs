@@ -9,6 +9,7 @@
 pub mod banner;
 pub mod keys;
 pub mod output;
+pub mod progress;
 pub mod rules;
 pub mod run;
 pub mod scan;

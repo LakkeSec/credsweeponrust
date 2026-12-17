@@ -10,6 +10,7 @@ use credsweep::banner::render_banner;
 use credsweep::output::{
     finding_view, format_json, format_markdown, format_summary, format_table, sort_findings,
 };
+use credsweep::progress::ProgressStyle;
 use credsweep::rules::{Severity, DEFAULT_ENTROPY, DEFAULT_MAX_SIZE_MB, DEFAULT_PATHS};
 use credsweep::run::scan_paths;
 use credsweep::scan::Config;
@@ -103,7 +104,15 @@ struct Args {
     #[arg(long = "no-banner")]
     no_banner: bool,
 
-    /// only print findings, no banner
+    /// force the progress bar on (shown on stderr; on by default when stderr is a terminal)
+    #[arg(long, conflicts_with = "no_progress")]
+    progress: bool,
+
+    /// disable the progress bar
+    #[arg(long = "no-progress")]
+    no_progress: bool,
+
+    /// only print findings, no banner, progress or summary
     #[arg(short = 'q', long)]
     quiet: bool,
 }
@@ -190,8 +199,16 @@ fn main() -> ExitCode {
         excludes: args.exclude.clone(),
     };
 
+    let progress_style = ProgressStyle {
+        enabled: !args.quiet
+            && !args.no_progress
+            && (args.progress || std::io::stderr().is_terminal()),
+        width: term_width(80),
+        color: err_color,
+    };
+
     let start = Instant::now();
-    let (mut findings, stats) = scan_paths(&roots, &cfg, args.threads);
+    let (mut findings, stats) = scan_paths(&roots, &cfg, args.threads, progress_style);
     let elapsed = start.elapsed().as_secs_f64();
 
     let min_rank: Severity = args.min_severity.into();

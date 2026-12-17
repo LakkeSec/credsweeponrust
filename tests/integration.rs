@@ -57,6 +57,79 @@ fn fake_npm_token() -> String {
     format!("npm_{}", "FAKEa1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6")
 }
 
+fn fake_cloudflare_token() -> String {
+    "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0".to_string()
+}
+
+fn fake_cloudflare_global_key() -> String {
+    "0f1e2d3c4b5a69788796a5b4c3d2e1f0abc12".to_string()
+}
+
+fn fake_digitalocean_token() -> String {
+    format!("do{}_v1_{}", "p", "a1b2c3d4e5f60718".repeat(4))
+}
+
+fn fake_twilio_api_key() -> String {
+    format!("SK{}", "0123456789abcdef0123456789abcdef")
+}
+
+fn fake_twilio_auth_token() -> String {
+    "fedcba9876543210fedcba9876543210".to_string()
+}
+
+fn fake_mailgun_key() -> String {
+    format!("key-{}", "m9Kd2Qw7Xz4Vb8Np1Rt6Hy3Ls0Jf5Gc2")
+}
+
+fn fake_heroku_api_key() -> String {
+    "8c1f6b2e-4d3a-4f8e-9b7c-2a1d0e9f8b7c".to_string()
+}
+
+fn fake_vault_token() -> String {
+    format!(
+        "hvs.{}",
+        "CAESFakeVaultTokenAbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+    )
+}
+
+fn fake_vault_legacy_token() -> String {
+    format!("s.{}", "AbCdEfGh12345678IjKlMnOp")
+}
+
+fn fake_pypi_token() -> String {
+    format!(
+        "pypi-{}",
+        "AgEIcHlwaS5vcmcFAKEtokenAbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+    )
+}
+
+fn fake_datadog_api_key() -> String {
+    "a1b2c3d4e5f60718293a4b5c6d7e8f90".to_string()
+}
+
+fn fake_datadog_app_key() -> String {
+    "0f1e2d3c4b5a69788796a5b4c3d2e1f0abcdef12".to_string()
+}
+
+fn fake_linear_api_key() -> String {
+    format!("lin_api_{}", "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0")
+}
+
+fn fake_shopify_token() -> String {
+    format!("shpat_{}", "a1b2c3d4e5f60718293a4b5c6d7e8f90")
+}
+
+fn fake_telegram_bot_token() -> String {
+    format!(
+        "{}{}{}",
+        "1234567890", ":", "AAHfakeTelegramBotTokenAbCdEfGhIjKl"
+    )
+}
+
+fn fake_kubeconfig_client_key_data() -> String {
+    format!("LS0t{}", "LS1GQUtFLVBLRVktREFUQQ".repeat(3))
+}
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -368,6 +441,118 @@ fn rule_cases() -> Vec<(&'static str, &'static str, String, String, String)> {
             "<password>Fk9Qw2Lp!x</password>".to_string(),
             "Fk9Qw2Lp!x".to_string(),
             "<password>${DB_PASS}</password>".to_string(),
+        ),
+        (
+            "cloudflare-api-token",
+            ".env",
+            format!("CLOUDFLARE_API_TOKEN={}", fake_cloudflare_token()),
+            fake_cloudflare_token(),
+            "CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}".to_string(),
+        ),
+        (
+            "cloudflare-global-key",
+            ".env",
+            format!("CLOUDFLARE_API_KEY={}", fake_cloudflare_global_key()),
+            fake_cloudflare_global_key(),
+            format!("CLOUDFLARE_API_KEY={}", "X".repeat(37)),
+        ),
+        (
+            "digitalocean-token",
+            ".env",
+            format!("DIGITALOCEAN_TOKEN={}", fake_digitalocean_token()),
+            fake_digitalocean_token(),
+            format!("DIGITALOCEAN_TOKEN=dop_v1_{}", "0".repeat(64)),
+        ),
+        (
+            "twilio-api-key",
+            ".env",
+            format!("TWILIO_API_KEY={}", fake_twilio_api_key()),
+            fake_twilio_api_key(),
+            format!("TWILIO_API_KEY=SK{}", "x".repeat(32)),
+        ),
+        (
+            "twilio-auth-token",
+            ".env",
+            format!("TWILIO_AUTH_TOKEN={}", fake_twilio_auth_token()),
+            fake_twilio_auth_token(),
+            "TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN}".to_string(),
+        ),
+        (
+            "mailgun-key",
+            ".env",
+            format!("MAILGUN_API_KEY={}", fake_mailgun_key()),
+            fake_mailgun_key(),
+            format!("MAILGUN_API_KEY=key-{}", "x".repeat(32)),
+        ),
+        (
+            "heroku-api-key",
+            ".env",
+            format!("HEROKU_API_KEY={}", fake_heroku_api_key()),
+            fake_heroku_api_key(),
+            "HEROKU_API_KEY=00000000-0000-4000-8000-000000000000".to_string(),
+        ),
+        (
+            "hashicorp-vault-token",
+            ".env",
+            format!("VAULT_TOKEN={}", fake_vault_token()),
+            fake_vault_token(),
+            "VAULT_TOKEN=hvs.${VAULT_TOKEN}".to_string(),
+        ),
+        (
+            "vault-legacy-token",
+            "config.hcl",
+            format!("VAULT_TOKEN={}", fake_vault_legacy_token()),
+            fake_vault_legacy_token(),
+            "VAULT_TOKEN=s.${VAULT_TOKEN}".to_string(),
+        ),
+        (
+            "pypi-token",
+            ".pypirc",
+            format!("password = {}", fake_pypi_token()),
+            fake_pypi_token(),
+            format!("password = pypi-{}", "x".repeat(60)),
+        ),
+        (
+            "datadog-api-key",
+            ".env",
+            format!("DD_API_KEY={}", fake_datadog_api_key()),
+            fake_datadog_api_key(),
+            "DD_API_KEY=${DD_API_KEY}".to_string(),
+        ),
+        (
+            "datadog-app-key",
+            ".env",
+            format!("DD_APP_KEY={}", fake_datadog_app_key()),
+            fake_datadog_app_key(),
+            "DD_APP_KEY=${DD_APP_KEY}".to_string(),
+        ),
+        (
+            "linear-api-key",
+            ".env",
+            format!("LINEAR_API_KEY={}", fake_linear_api_key()),
+            fake_linear_api_key(),
+            "LINEAR_API_KEY=lin_api_${LINEAR_API_KEY}".to_string(),
+        ),
+        (
+            "shopify-token",
+            ".env",
+            format!("SHOPIFY_ACCESS_TOKEN={}", fake_shopify_token()),
+            fake_shopify_token(),
+            "SHOPIFY_ACCESS_TOKEN=shpat_${SHOPIFY_TOKEN}".to_string(),
+        ),
+        (
+            "telegram-bot-token",
+            ".env",
+            format!("BOT_TOKEN={}", fake_telegram_bot_token()),
+            fake_telegram_bot_token(),
+            "BOT_TOKEN=1234567890:short".to_string(),
+        ),
+        (
+            "kubeconfig-client-key-data",
+            "kubeconfig",
+            format!("client-key-data: {}", fake_kubeconfig_client_key_data()),
+            fake_kubeconfig_client_key_data(),
+            "client-key-data: LS0t${CLIENT_KEY_DATA}".to_string(),
         ),
         (
             "generic-secret",

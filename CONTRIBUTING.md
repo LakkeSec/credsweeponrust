@@ -39,7 +39,8 @@ Ubuntu.
 | `src/keys.rs` | Base64 decoding and private-key description (DER/OpenSSH/PuTTY) |
 | `src/util.rs` | Entropy, masking, placeholder filters, glob matching |
 | `src/walk.rs` | Loop-safe filesystem walker and scan statistics |
-| `src/run.rs` | Parallel scanning with rayon |
+| `src/run.rs` | Parallel scanning with progress reporting |
+| `src/progress.rs` | Stderr progress bar formatting and rendering |
 | `src/output.rs` | Table, JSON and Markdown formatters, summary |
 | `src/banner.rs` | ASCII banner and terminal-width wrapping |
 | `tests/integration.rs`, `tests/cli.rs` | Rust library and end-to-end CLI tests |

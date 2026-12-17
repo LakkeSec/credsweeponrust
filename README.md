@@ -30,6 +30,8 @@ ticket or report.
   never printed, even with `--raw`.
 - **Made for reports.** Human-readable table, Markdown table for reports, or stable JSON
   for scripting (`jq`).
+- **Progress bar.** Long scans show live file progress and percentage on stderr while
+  scanning; force it with `--progress` or hide it with `--no-progress`.
 
 ## Quick start
 
@@ -69,9 +71,11 @@ With no `PATH`, it scans the default locations that exist: `/home`, `/root`, `/e
 `/opt`, `/var/www`, `/srv` and `/tmp`. Each `PATH` can be a directory or a single file.
 
 When run in a terminal, credsweep shows an ASCII banner and colors. The banner, scanning
-status line and warnings go to **stderr**; findings go to **stdout**, so redirecting or
-piping the output gives you only the findings. See [Output formats](#output-formats) for
-where the summary goes in each format.
+status line, progress bar and warnings go to **stderr**; findings go to **stdout**, so
+redirecting or piping the output gives you only the findings. A progress bar appears on
+stderr during scans when it is a terminal; pass `--progress` to force it in non-terminal
+logs or `--no-progress` to hide it. See [Output formats](#output-formats) for where the
+summary goes in each format.
 
 Example on the included fake-secret fixtures:
 
@@ -164,7 +168,8 @@ Private key bodies are never printed, even with `--raw`.
 | `--follow-symlinks` | off | Follow symlinks (loop-safe) |
 | `--no-color` | off | Disable colors; colors are also off when stdout/stderr is not a TTY or `NO_COLOR` is set |
 | `--no-banner` | off | Skip the ASCII banner (only shown when stderr is a terminal anyway) |
-| `-q, --quiet` | off | Print findings only: no banner, status line or summary (the `--raw` warning is still printed) |
+| `--progress` / `--no-progress` | auto | Draw the stderr progress bar; auto means enabled when stderr is a terminal, forced off by `-q` |
+| `-q, --quiet` | off | Print findings only: no banner, status line, progress bar or summary (the `--raw` warning is still printed) |
 | `-V, --version` | | Print the version and exit |
 | `-h, --help` | | Show help |
 
@@ -246,7 +251,7 @@ paths under `/.aws/`, `/.azure/`, `/.config/gcloud/`, `/.docker/`, `/.kube/`, `/
 
 ## Detection rules
 
-credsweep ships with 40 content rules and 3 filename rules.
+credsweep ships with 56 content rules and 3 filename rules.
 
 | Rule ID | Detects | Severity |
 |---|---|---|
@@ -271,6 +276,22 @@ credsweep ships with 40 content rules and 3 filename rules.
 | `npm-token` | npm access tokens (`npm_…`) | high |
 | `npmrc-auth` | `_auth` / `_authToken` entries in `.npmrc` | high |
 | `jwt` | JSON Web Tokens (`eyJ….eyJ….…`) | med |
+| `cloudflare-api-token` | Cloudflare API tokens labeled `CLOUDFLARE_API_TOKEN` / `CF_API_TOKEN` | high |
+| `cloudflare-global-key` | Cloudflare 37-hex global API keys (`CLOUDFLARE_API_KEY`, `X-Auth-Key`) | high |
+| `digitalocean-token` | DigitalOcean tokens (`dop_v1_…`, `doo_v1_…`, `dor_v1_…`) | high |
+| `twilio-api-key` | Twilio API keys (`SK…` near `twilio`) | high |
+| `twilio-auth-token` | Twilio auth tokens (32 hex near `twilio`) | high |
+| `mailgun-key` | Mailgun API keys (`key-…`) | high |
+| `heroku-api-key` | Heroku API keys (UUID near `heroku`) | high |
+| `hashicorp-vault-token` | HashiCorp Vault tokens (`hvs.…`, `hvb.…`, `hvr.…`) | high |
+| `vault-legacy-token` | Legacy Vault tokens (`s.` + 24 chars near `vault`) | high |
+| `pypi-token` | PyPI API tokens (`pypi-…`) | high |
+| `datadog-api-key` | Datadog API keys (`DD_API_KEY`, `DATADOG_API_KEY`) | high |
+| `datadog-app-key` | Datadog application keys (`DD_APP_KEY`, `DATADOG_APP_KEY`) | high |
+| `linear-api-key` | Linear API keys (`lin_api_…`) | high |
+| `shopify-token` | Shopify access tokens (`shpat_…`, `shpca_…`, `shppa_…`, `shpss_…`) | high |
+| `telegram-bot-token` | Telegram bot tokens (`123456789:AA…`) | high |
+| `kubeconfig-client-key-data` | Base64 client keys in kubeconfig (`client-key-data: LS0t…`) | high |
 | `connection-string` | Database, mail or broker URLs with a password (`mysql`, `mariadb`, `postgres`, `mongodb(+srv)`, `redis`, `amqp`, `mssql`/`sqlserver`, `ldap`, `(s)ftp`, `smtp`) | high |
 | `url-credentials` | URLs with embedded credentials (`https://user:pass@host`, e.g. `.git-credentials`) | high |
 | `basic-auth-header` | `Authorization: Basic …` headers | high |
@@ -325,10 +346,10 @@ cargo test --all-targets --locked
 cargo build --release --locked
 ```
 
-The test suite has 32 library tests and 7 end-to-end CLI tests (39 total). The tests use a
-fixture corpus under `tests/fixtures/`; every value there is obviously fake (AWS's
-documented example key, tokens containing `FAKE`, synthetic non-functional key material).
-Never add a real credential, not even an expired one.
+The test suite has 2 unit tests, 32 integration tests and 8 end-to-end CLI tests (42
+total). The tests use a fixture corpus under `tests/fixtures/`; every value there is
+obviously fake (AWS's documented example key, tokens containing `FAKE`, synthetic
+non-functional key material). Never add a real credential, not even an expired one.
 
 The original Python implementation lives upstream at
 [LVogels/credsweep](https://github.com/LVogels/credsweep); this fork is Rust-only.
