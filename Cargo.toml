@@ -1,0 +1,31 @@
+[package]
+name = "credsweep"
+version = "0.1.0"
+edition = "2021"
+description = "Local credential hunter for Linux: finds secrets on disk and masks them in the output"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/LakkeSec/credsweeponrust"
+keywords = ["cli", "credentials", "scanner", "secrets", "security"]
+categories = ["command-line-utilities"]
+rust-version = "1.87"
+
+[lib]
+name = "credsweep"
+path = "src/lib.rs"
+
+[[bin]]
+name = "credsweep"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+fancy-regex = "0.14"
+rayon = "1"
+terminal_size = "0.4"
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = true
